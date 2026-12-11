@@ -65,11 +65,11 @@
     \centering
     \includegraphics[width=1\linewidth]{figures/chap4/methodology_overview.png}
     \caption[Methodology Overview]
-    {The high-level end-to-end pipeline. Donated data goes through preprocessing, then the three feature layers (content, creator, context) combine on the LMM ensemble before producing the \hl{ECR and NAWP scores} that gets validated and evaluated.}
+    {The high-level end-to-end pipeline. Donated data goes through preprocessing, then the three feature layers (content, creator, context) combine on the LMM ensemble before producing ECR and NAWP scores that get validated and evaluated.}
     \label{fig:methodology_overview}
 \end{figure}
 
-The proposed methodology as shown in Figure \ref{fig:methodology_overview} follows a multi-phase pipeline designed to investigate the influence of content, creator, and contextual features on short-form video engagement. In Phase 1, we build the dataset, MicroTok-PH. It begins with donated TikTok analytics data sourced from Filipino micro-influencers, which then undergoes preprocessing, including anonymization, formatting, and verification steps to ensure the cleanliness and reputability of the dataset. The data is then separated into three feature categories that go in the core of Phase 2: development of our model C3-LMM. Content factors, which capture the video's visuals, audio, and text modalities; Creator factors, which account for creator-level signals such as follower count and account age; and Context factors, which include situational variables such as the posting time and day. These three feature categories converge into a Large Multimodal Model (LMM) Ensemble that integrates the non-content features alongside the content-based representations, allowing C3-LMM to reason jointly across the three feature categories. A prediction is then made based on the integrated representation that outputs \hl{an Engagement Continuation Rate (ECR) score, and a Normalized Average Watch Percentage derived from the ECR. These two scores} serve as the quantitative targets C3-LMM will be trained to predict. Finally, Phase 3 entails the C3-LMM Evaluation stage of the pipeline, where the C3-LMM's performance is assessed through standard evaluation metrics, benchmarks, and an ablation study.
+The proposed methodology as shown in Figure \ref{fig:methodology_overview} follows a multi-phase pipeline designed to investigate the influence of content, creator, and contextual features on short-form video engagement. In Phase 1, we build the dataset, MicroTok-PH. It begins with donated TikTok analytics data sourced from Filipino micro-influencers, which then undergoes preprocessing, including anonymization, formatting, and verification steps to ensure the cleanliness and reliability of the dataset. The data is then separated into three feature categories that go into the core of Phase 2: development of our model C3-LMM. Content factors, which capture the video's visuals, audio, and text modalities; Creator factors, which account for creator-level signals such as follower count and account age; and Context factors, which include situational variables such as the posting time and day. These three feature categories converge into a Large Multimodal Model (LMM) Ensemble that integrates the non-content features alongside the content-based representations, allowing C3-LMM to reason jointly across the three feature categories. A prediction is then made based on the integrated representation that outputs its Engagement Continuation Rate (ECR). This serves as the quantitative target C3-LMM will be trained to predict. Normalized Average Watch Percentage (NAWP) will be derived from the predicted ECR. Both ECR and NAWP will serve as the two primary outcomes for evaluating the predictive accuracy of C3-LMM. Finally, Phase 3 entails the C3-LMM Evaluation stage of the pipeline, where its performance is assessed through standard evaluation metrics, benchmarks, and an ablation study.
 
 %While the current pipeline utilizes a specific Large Multimodal Model (LMM) architecture and a defined set of initial features, this approach is intended to be iterative and flexible. The research acknowledges that data representations and model configurations may be refined as the donated TikTok archives are processed. Consequently, while the procedures detailed in this section represent the primary technical path, the study maintains the scope to explore alternative modeling techniques or additional feature signals to ensure the most robust analysis of the engagement data.
 
@@ -82,7 +82,7 @@ The construction of the MicroTok-PH will address two gaps in existing short-form
 \subsubsection{Participants and Video Criteria}
 \label{sec:participants}
 
-The target participants of this study are active Filipino TikTok content creators who maintain a professional account and at least 18 years old. Following the justification established in Section~2.5, recruitment is restricted to the micro-influencer tier, and 30 to 50 creators will be recruited by email through purposive sampling against the eligibility criteria defined below. Consenting creators must agree to share their videos and analytics from the past year for the purposes of this research. The professional account requirement is a technical prerequisite rather than a stylistic one, as the platform-verified backend metrics on which this study depends (ECR and NAWP) are exposed only to such accounts through TikTok Studio.
+The target participants of this study are active Filipino TikTok content creators who maintain a professional account and at least 18 years old. Following the justification established in Section~2.5, recruitment is restricted to the micro-influencer tier, and 30 to 50 creators will be recruited by email through purposive sampling against the eligibility criteria defined below. Consenting creators must agree to share their videos and analytics from the past year for the purposes of this research. The professional account requirement is a technical prerequisite rather than a stylistic one, as the platform-verified engagement metrics on which this study depends are exposed only to such accounts through TikTok Studio.
 
 \paragraph{Inclusion Criteria.} A creator is eligible only if all of the following conditions are met:
 \begin{itemize}
@@ -240,7 +240,8 @@ This section outlines the protocol for the entire data collection process, from 
 
 The resulting MicroTok-PH dataset will integrate three primary feature categories, which serve as the initial framework for representing short-form video engagement. The Multimodal Content category will consist of raw MP4 video files, captions, and hashtags. The Creator-Related category will incorporate metadata including follower counts and account age. The Contextual category will be represented by specific posting timestamps. This study will use our model, C3-LMM, to automatically extract and separate the visual and acoustic signals from raw MP4 files. 
 
-Acknowledging the potential for evolving data representations, this feature set remains flexible and subject to refinement based on the specific attributes available within the donated TikTok archives. While these represent the primary variables for the study, the methodology allows for the inclusion of additional signals. A comprehensive list of these initial features is provided in Table \ref{tab:feature_list}.
+% Acknowledging the potential for evolving data representations, this feature set remains flexible and subject to refinement based on the specific attributes available within the donated TikTok archives. While these represent the primary variables for the study, the methodology allows for the inclusion of additional signals. 
+A comprehensive list of these initial features is provided in Table \ref{tab:feature_list}.
 
 \begin{table}[H]
     \centering
@@ -275,24 +276,27 @@ Raw video files and their associated analytics metadata will be formatted to the
         creator\_id  & String & Unique, anonymized creator id \\
         caption & String & Caption associated with the video \\
         follower\_count & Number & Creator's follower count on posting date \\
-        day\_sin & Number & Sine-encoded position of the posting day in the weekly cycle \\
-        day\_cos & Number & Cosine-encoded position of the posting day in the weekly cycle \\
-        time\_sin & Number & Sine-encoded position of the posting time in the daily cycle \\
-        time\_cos & Number & Cosine-encoded position of the posting time in the daily cycle \\
-        % post\_day & String & Day of the week when the video was posted \\
-        % post\_time & Time & Time when the video was posted \\
-        days\_since\_first\_post & Number & Number of days between the creator's first post and the current video's posting date. \\
+        days\_since\_first\_post & Number & Days since the creator's earliest available post in the submission. \\
+        follower\_count\_z & Number & Standardized follower\_count, calculated using the mean and population standard deviation of training rows \\
+        days\_since\_first\_post\_z & Number & Standardized days\_since\_first\_post, calculated using the mean and population standard deviation of training rows \\
+        post\_date & String & Date the video was posted in YYYY-MM-DD format \\
+        post\_time & String & Time the video was posted in HH:MM:SS, 24-hour format \\
+        day\_sin & Number & Sine-encoded position of the posting day in a seven day cycle, using Monday=0 \\
+        day\_cos & Number & Cosine-encoded position of the posting day in a seven day cycle, using Monday=0 \\
+        time\_sin & Number & Sine-encoded position of the posting time in the daily cycle, calculated from minutes since midnight \\
+        time\_cos & Number & Cosine-encoded position of the posting time in the daily cycle, calculated from minutes since midnight \\
+        ECR & Number & Engagement Continuation Rate. Used as the prediction metric \\
+        NAWP & Number & Normalized Average Watch Percentage. Used as a reference metric for later analysis \\
+        split & String & Creator-level dataset assignment. Can only be train, validation, or test \\
         \bottomrule
     \end{tabular}
     \caption{MicroTok-PH Data Schema for Raw Videos and Associated Analytics Metadata}
     \label{tab:schema}
 \end{table}
 
-follower\_count and days\_since\_first\_post will be normalized to a mean of $\mu=0$ and a standard deviation of $\sigma=1$. The day and time of posting will be represented through cyclical encoding to preserve their periodic nature. 
+follower\_count and days\_since\_first\_post are standardized to a mean of $\mu=0$ and a standard deviation of $\sigma=1$. Posting dates and times are in Philippine Standard Time. The day and time of posting are represented through cyclical encoding to preserve their periodic nature. ECR and NAWP are unchanged and are kept as their exported values. The range of their values are $[0,1]$.
 
-\hl{The target variables will be handled separately during model development. C3-LMM will be trained to predict ECR, which will serve as the model's sole supervised target. NAWP values will not be provided as model inputs or predicted directly by the LMMs. Instead, they will be retained as reference values for estimating and evaluating the relationship between ECR and NAWP.}
-
-\hl{After the creator-disjoint partitioning of the dataset, a correlation-based conversion factor will be estimated using the training set. This factor will then be applied to the predicted ECR values to obtain the corresponding NAWP estimates. The validation set may be used to select or calibrate the conversion factor, while the test set will remain unused until the final evaluation. This procedure prevents information from the test set from influencing either the ECR model or the conversion of ECR predictions into NAWP estimates. Thus, ECR represents the model's direct prediction target, whereas NAWP represents a derived secondary output.}
+After the creator-disjoint partitioning of the dataset, ECR will serve as C3-LMM's sole direct prediction target. Observed NAWP values will not be provided as inputs to the LMMs or predicted directly by them. Instead, the training set's observed ECR and NAWP values will be used to fit a conversion model that estimates NAWP from predicted ECR. The validation set may be used to select or calibrate this conversion model, which will be fixed before the final evaluation. The test set will remain unused during model development and conversion fitting. The fitting procedure is described in Section~\ref{sec:ecr-to-nawp}. Both predicted ECR and derived NAWP will then be evaluated against their corresponding ground-truth values.
 
 
 % \subsection{Data Cleaning and Quality Assurance}
@@ -336,7 +340,7 @@ Both models are used with the frozen pre-trained weights from \citeauthor{sun202
 
 \subsubsection{Ensemble Strategy}
 
-The two LMM backbones act as independent prediction models. Each model processes the same input video and produces an engagement score for each target metric: Engagement Continuation Rate (ECR) and Normalized Average Watch Percentage (NAWP). The final ensemble prediction for a given video is computed as the mean of the two models' predictions:
+The two LMM backbones act as independent prediction models. Each model processes the same input video and produces an engagement score for the target metric,  Engagement Continuation Rate (ECR). The final ensemble prediction for a given video is computed as the mean of the two models' predictions:
 \begin{equation}
     \hat{y}_{ensemble} = \frac12(\hat{y}_{VideoLLaMA2} + \hat{y}_{Qwen2.5-VL})
 \end{equation}
@@ -370,7 +374,7 @@ One conversation will be made with the models for each input video. The model's 
 
 \begin{quote}
 \small
-``How would you judge the engagement continuation rate and the normalized average watch percentage of the following content, where engagement continuation rate represents the probability of watch time exceeding 5 seconds. 
+``How would you judge the engagement continuation rate of the following content, where engagement continuation rate represents the probability of watch time exceeding 5 seconds. 
 
 \smallskip
 \noindent The video frames: $\langle\texttt{frames\_tokens}\rangle\langle\texttt{frames\_tokens}\rangle\dots\dots\langle\texttt{frames\_tokens}\rangle$. \\
